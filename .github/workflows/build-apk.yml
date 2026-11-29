@@ -28,6 +28,8 @@ jobs:
 
       - name: Setup Android SDK
         uses: android-actions/setup-android@v3
+        with:
+          packages: platform-tools platforms;android-34 build-tools;34.0.0
 
       - name: Stage web assets into Capacitor mobile shell
         run: |
@@ -43,14 +45,14 @@ jobs:
 
       - name: Enable cleartext HTTP for optional local scanner backends
         run: |
-          python3 -c "
+          python3 - <<'EOF'
           from pathlib import Path
           p = Path('mobile/android/app/src/main/AndroidManifest.xml')
           xml = p.read_text(encoding='utf-8')
           if 'usesCleartextTraffic' not in xml:
-              xml = xml.replace('<application', '<application android:usesCleartextTraffic=\"true\"', 1)
+              xml = xml.replace('<application', '<application android:usesCleartextTraffic="true"', 1)
           p.write_text(xml, encoding='utf-8')
-          "
+          EOF
 
       - name: Build Android Debug APK
         working-directory: mobile/android
