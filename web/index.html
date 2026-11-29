@@ -1,0 +1,601 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="theme-color" content="#070b14" />
+  <title>CookiePulse Studio — Modern Cookie Consent Auditor</title>
+  <link rel="icon" type="image/svg+xml" href="./icon.svg" />
+  <link rel="manifest" href="./manifest.json" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600&family=Outfit:wght@500;600;700;800&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="./styles.css" />
+</head>
+<body>
+  <div class="aurora-bg" aria-hidden="true">
+    <div class="aurora-orb orb-1"></div>
+    <div class="aurora-orb orb-2"></div>
+    <div class="aurora-orb orb-3"></div>
+  </div>
+
+  <div class="app-shell">
+    <!-- Desktop Sidebar -->
+    <aside class="sidebar">
+      <div class="brand">
+        <img src="./icon.svg" alt="CookiePulse" class="brand-logo" />
+        <div>
+          <div class="brand-name">CookiePulse</div>
+          <div class="brand-tag">Privacy Studio 2.0</div>
+        </div>
+      </div>
+
+      <nav class="nav-list" aria-label="Primary navigation">
+        <button class="nav-item active" data-tab="overview">
+          <span class="nav-icon">◈</span>
+          <span>Overview</span>
+        </button>
+        <button class="nav-item" data-tab="editor">
+          <span class="nav-icon">⌘</span>
+          <span>Cookie Editor</span>
+          <span class="badge-pill" id="navCookieBadge">0</span>
+        </button>
+        <button class="nav-item" data-tab="studio">
+          <span class="nav-icon">✦</span>
+          <span>Banner Studio</span>
+        </button>
+        <button class="nav-item" data-tab="experiments">
+          <span class="nav-icon">⇄</span>
+          <span>Consent Lab</span>
+        </button>
+        <button class="nav-item" data-tab="alerts">
+          <span class="nav-icon">⚑</span>
+          <span>Alerts &amp; History</span>
+          <span class="badge-pill badge-warn" id="navAlertBadge">0</span>
+        </button>
+        <button class="nav-item" data-tab="knowledge">
+          <span class="nav-icon">❖</span>
+          <span>Cookie Knowledge DB</span>
+        </button>
+      </nav>
+
+      <div class="sidebar-footer">
+        <div class="connection-card" id="backendStatusCard">
+          <div class="status-row">
+            <span class="status-dot" id="backendDot"></span>
+            <span id="backendStatusText">Checking engine...</span>
+          </div>
+          <button class="btn-ghost btn-xs" id="openSettingsBtn">Configure Backend / App</button>
+        </div>
+        <div class="footer-actions">
+          <button class="btn-ghost btn-sm" id="themeToggleBtn" title="Toggle Dark/Light Theme">◐ Theme</button>
+          <button class="btn-ghost btn-sm" id="installPwaBtn" style="display:none;">⬇ Install App</button>
+        </div>
+      </div>
+    </aside>
+
+    <!-- Main Content -->
+    <main class="main-area">
+      <!-- Top Command Bar -->
+      <header class="topbar glass-card">
+        <div class="mobile-brand">
+          <img src="./icon.svg" alt="" class="brand-logo-sm" />
+          <span class="brand-name">CookiePulse</span>
+        </div>
+
+        <form class="scan-bar" id="scanForm">
+          <div class="input-wrap">
+            <span class="input-prefix">https://</span>
+            <input
+              type="text"
+              id="urlInput"
+              placeholder="Enter website to audit (e.g. hackthebox.com, stripe.com)"
+              autocomplete="off"
+              spellcheck="false"
+            />
+          </div>
+          <label class="toggle-chip" title="Run isolated Necessary vs Allow All vs Custom browser sessions">
+            <input type="checkbox" id="experimentsToggle" />
+            <span>Deep Experiments</span>
+          </label>
+          <button type="submit" class="btn-primary" id="runAuditBtn">
+            <span class="btn-label">Run Audit</span>
+          </button>
+          <button type="button" class="btn-shield" id="runGuardBtn" title="Auto-reject cookie popup, block trackers & prevent saving unsafe cookies">
+            <span>🛡 Auto-Guard</span>
+          </button>
+        </form>
+
+        <div class="topbar-actions">
+          <label class="btn-secondary btn-sm file-upload-btn" title="Audit any browser HAR or Cookie JSON offline">
+            <input type="file" id="harFileInput" accept=".har,.json" hidden />
+            <span>↑ Import HAR/JSON</span>
+          </label>
+          <button class="btn-secondary btn-sm" id="mobileSettingsBtn" title="Settings &amp; App Share">⚙</button>
+        </div>
+      </header>
+
+      <!-- Live Scan Progress Banner -->
+      <div class="progress-banner glass-card hidden" id="scanProgressBanner">
+        <div class="spinner"></div>
+        <div class="progress-copy">
+          <strong id="progressTitle">Running Playwright Privacy Audit...</strong>
+          <span id="progressSubtitle">Scanning cookies, CMP banner, dark patterns, and storage keys.</span>
+        </div>
+      </div>
+
+      <!-- Mode / Demo Bar -->
+      <div class="demo-strip">
+        <span class="demo-label">Quick Presets:</span>
+        <button class="chip-btn" data-demo="ecommerce">🛒 E-Commerce (High Tracker Risk)</button>
+        <button class="chip-btn" data-demo="saas">⚡ SaaS Portal (Dark Pattern Demo)</button>
+        <button class="chip-btn" data-demo="privacy">🛡️ Privacy-First Site (Grade A+)</button>
+        <button class="chip-btn hidden" id="loadLatestServerBtn" data-action="latest">↻ Load Latest Local Scan</button>
+      </div>
+
+      <!-- TAB 1: OVERVIEW -->
+      <section class="tab-panel active" id="tab-overview">
+        <!-- Plain-English Guardian Verdict Card -->
+        <div class="glass-card guard-banner" id="guardVerdictCard">
+          <div class="guard-left">
+            <span class="guard-pill" id="guardVerdictPill">PRIVACY SHIELD READY</span>
+            <h3 id="guardHeadline">Scan any site in plain English — we highlight what is required and block trackers.</h3>
+            <p class="muted-text" id="guardSubtext">Use 🛡 Auto-Guard to automatically reject cookie popups, prevent saving suspicious cookies, and learn cookies into your Knowledge Base.</p>
+          </div>
+          <div class="guard-counters">
+            <div class="g-count ok"><strong id="guardKeptCount">0</strong><span>Required</span></div>
+            <div class="g-count warn"><strong id="guardBlockedCount">0</strong><span>Reject / Block</span></div>
+            <div class="g-count danger"><strong id="guardThreatCount">0</strong><span>Threatened</span></div>
+          </div>
+        </div>
+
+        <div class="bento-grid">
+          <!-- Hero Score Card -->
+          <div class="glass-card bento-score">
+            <div class="card-head">
+              <div>
+                <div class="eyebrow">Privacy Compliance Score</div>
+                <h2 class="site-heading" id="overviewWebsite">No site audited yet</h2>
+              </div>
+              <span class="grade-badge" id="gradeBadge">—</span>
+            </div>
+
+            <div class="score-layout">
+              <div class="radial-wrap">
+                <svg class="radial-svg" viewBox="0 0 140 140">
+                  <circle class="radial-track" cx="70" cy="70" r="56" />
+                  <circle class="radial-fill" id="scoreRing" cx="70" cy="70" r="56" stroke-dasharray="351.86" stroke-dashoffset="351.86" />
+                </svg>
+                <div class="radial-center">
+                  <span class="score-num" id="overallScoreNum">0</span>
+                  <span class="score-sub">/ 100</span>
+                </div>
+              </div>
+
+              <div class="framework-bars">
+                <div class="fw-row">
+                  <div class="fw-meta"><span>GDPR / ePrivacy</span><strong id="scoreGdpr">0%</strong></div>
+                  <div class="bar-track"><div class="bar-fill cyan" id="barGdpr" style="width:0%"></div></div>
+                </div>
+                <div class="fw-row">
+                  <div class="fw-meta"><span>CCPA / CPRA</span><strong id="scoreCcpa">0%</strong></div>
+                  <div class="bar-track"><div class="bar-fill violet" id="barCcpa" style="width:0%"></div></div>
+                </div>
+                <div class="fw-row">
+                  <div class="fw-meta"><span>India DPDPA</span><strong id="scoreDpdpa">0%</strong></div>
+                  <div class="bar-track"><div class="bar-fill emerald" id="barDpdpa" style="width:0%"></div></div>
+                </div>
+                <div class="fw-row">
+                  <div class="fw-meta"><span>Cookie Security Flags</span><strong id="scoreSecurity">0%</strong></div>
+                  <div class="bar-track"><div class="bar-fill amber" id="barSecurity" style="width:0%"></div></div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- KPI Bento Tiles -->
+          <div class="kpi-grid">
+            <div class="glass-card kpi-tile">
+              <div class="kpi-label">Total Cookies</div>
+              <div class="kpi-value" id="kpiTotalCookies">0</div>
+              <div class="kpi-sub" id="kpiPartySplit">0 First · 0 Third Party</div>
+            </div>
+            <div class="glass-card kpi-tile">
+              <div class="kpi-label">Detected CMP</div>
+              <div class="kpi-value kpi-sm" id="kpiCmp">Unknown</div>
+              <div class="kpi-sub" id="kpiBannerStatus">Banner: Not scanned</div>
+            </div>
+            <div class="glass-card kpi-tile">
+              <div class="kpi-label">Dark Patterns</div>
+              <div class="kpi-value text-rose" id="kpiDarkPatterns">0</div>
+              <div class="kpi-sub" id="kpiPreConsent">0 pre-consent trackers</div>
+            </div>
+            <div class="glass-card kpi-tile">
+              <div class="kpi-label">Security Issues</div>
+              <div class="kpi-value text-amber" id="kpiSecurityIssues">0</div>
+              <div class="kpi-sub" id="kpiRetention">0 &gt;13m lifetime</div>
+            </div>
+          </div>
+
+          <!-- Category Donut Chart -->
+          <div class="glass-card bento-chart">
+            <div class="card-head">
+              <h3>Cookie Category Breakdown</h3>
+              <span class="pill-muted" id="scanTimeLabel">Ready</span>
+            </div>
+            <div class="donut-layout" id="categoryChartContainer">
+              <svg class="donut-svg" viewBox="0 0 160 160" id="categoryDonut"></svg>
+              <div class="legend-list" id="categoryLegend"></div>
+            </div>
+          </div>
+
+          <!-- Dark Pattern Radar -->
+          <div class="glass-card bento-radar">
+            <div class="card-head">
+              <h3>Dark Pattern &amp; Compliance Radar</h3>
+              <button class="btn-ghost btn-xs" id="exportJsonBtn">⬇ Export JSON</button>
+            </div>
+            <div class="radar-list" id="darkPatternList">
+              <div class="empty-state">Run an audit, drop a HAR file, or pick a Quick Preset above to inspect dark patterns.</div>
+            </div>
+          </div>
+
+          <!-- Actionable Recommendations & Storage -->
+          <div class="glass-card bento-recs">
+            <div class="card-head">
+              <h3>Modern Remediation Playbook</h3>
+              <button class="btn-ghost btn-xs hidden" id="downloadPdfBtn">⬇ PDF Report</button>
+            </div>
+            <ul class="recs-list" id="recommendationsList"></ul>
+            <div class="storage-strip" id="storageStrip">
+              <span class="pill-muted">Web Storage: not scanned</span>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- TAB 2: COOKIE INSPECTOR & EDITOR -->
+      <section class="tab-panel" id="tab-editor">
+        <div class="editor-toolbar glass-card">
+          <div class="filter-group">
+            <input type="search" id="cookieSearchInput" class="search-input" placeholder="Filter by cookie name, vendor, or domain..." />
+            <select id="categoryFilter" class="select-input">
+              <option value="ALL">All Categories</option>
+              <option value="Advertising / Tracking">Advertising / Tracking</option>
+              <option value="Analytics">Analytics</option>
+              <option value="Security / Bot Management">Security / Bot Management</option>
+              <option value="Potentially Essential">Potentially Essential</option>
+              <option value="Functional">Functional</option>
+              <option value="Unknown - Requires Investigation">Unknown</option>
+              <option value="ISSUES_ONLY">⚠ Security Issues Only</option>
+            </select>
+          </div>
+          <div class="editor-actions">
+            <button class="btn-primary btn-sm" id="newCookieBtn">+ Add Cookie</button>
+            <button class="btn-secondary btn-sm" id="exportCookiesJsonBtn">Export JSON</button>
+            <button class="btn-secondary btn-sm" id="exportCookiesCsvBtn">Export CSV</button>
+          </div>
+        </div>
+
+        <div class="editor-split">
+          <!-- Cookie List -->
+          <div class="glass-card cookie-table-card">
+            <div class="table-scroll">
+              <table class="cookie-table">
+                <thead>
+                  <tr>
+                    <th>Cookie / Vendor</th>
+                    <th>Category</th>
+                    <th>Domain &amp; Party</th>
+                    <th>Security Flags</th>
+                    <th>Lifetime</th>
+                    <th>Grade</th>
+                  </tr>
+                </thead>
+                <tbody id="cookieTableBody"></tbody>
+              </table>
+            </div>
+          </div>
+
+          <!-- Interactive Cookie Editor Panel -->
+          <div class="glass-card cookie-inspector-card" id="cookieEditorPane">
+            <div class="card-head">
+              <h3 id="editorPaneTitle">Interactive Cookie Editor</h3>
+              <span class="grade-badge sm" id="editorGradeBadge">A</span>
+            </div>
+            <form id="cookieEditorForm" class="editor-form">
+              <input type="hidden" id="editCookieIdx" value="-1" />
+              <div class="form-row-2">
+                <label>Cookie Name
+                  <input type="text" id="editName" required placeholder="_ga or __Host-session" />
+                </label>
+                <label>Domain
+                  <input type="text" id="editDomain" required placeholder=".example.com" />
+                </label>
+              </div>
+              <div class="form-row-2">
+                <label>Path
+                  <input type="text" id="editPath" value="/" />
+                </label>
+                <label>SameSite
+                  <select id="editSameSite">
+                    <option value="Lax">Lax</option>
+                    <option value="Strict">Strict</option>
+                    <option value="None">None</option>
+                    <option value="Unset">Unset</option>
+                  </select>
+                </label>
+              </div>
+              <div class="form-row-2">
+                <label>Max-Age (Days, 0 = Session)
+                  <input type="number" id="editDays" min="0" max="3650" value="30" />
+                </label>
+                <label>Sample Value (for snippet)
+                  <input type="text" id="editValue" placeholder="redacted_value" />
+                </label>
+              </div>
+              <div class="checkbox-row">
+                <label class="check-pill"><input type="checkbox" id="editSecure" checked /> Secure</label>
+                <label class="check-pill"><input type="checkbox" id="editHttpOnly" /> HttpOnly</label>
+                <label class="check-pill"><input type="checkbox" id="editPartitioned" /> Partitioned (CHIPS)</label>
+              </div>
+
+              <div class="linter-box" id="editorLinterBox"></div>
+
+              <div class="snippet-box">
+                <div class="snippet-head">
+                  <span>Generated Set-Cookie Header</span>
+                  <button type="button" class="btn-ghost btn-xs" id="copySetCookieBtn">Copy Header</button>
+                </div>
+                <pre id="setCookiePreview"></pre>
+              </div>
+
+              <div class="editor-form-btns">
+                <button type="submit" class="btn-primary btn-sm">Apply &amp; Re-Score Audit</button>
+                <button type="button" class="btn-danger btn-sm" id="deleteCookieBtn">Delete Cookie</button>
+              </div>
+            </form>
+          </div>
+        </div>
+      </section>
+
+      <!-- TAB 3: CONSENT BANNER STUDIO -->
+      <section class="tab-panel" id="tab-studio">
+        <div class="studio-grid">
+          <div class="glass-card studio-controls">
+            <div class="card-head">
+              <h3>Consent Banner &amp; CMP Builder</h3>
+              <span class="grade-badge sm" id="bannerScoreBadge">A+</span>
+            </div>
+            <div class="editor-form">
+              <div class="form-row-2">
+                <label>Brand / Site Name
+                  <input type="text" id="cmpBrand" value="Acme Studio" />
+                </label>
+                <label>Regulation Preset
+                  <select id="cmpPreset">
+                    <option value="gdpr">GDPR + ePrivacy (Strict Opt-In)</option>
+                    <option value="ccpa">CCPA / CPRA (Opt-Out + GPC)</option>
+                    <option value="dpdpa">India DPDPA (Clear Notice)</option>
+                  </select>
+                </label>
+              </div>
+              <label>Banner Headline
+                <input type="text" id="cmpHeadline" value="We respect your privacy choices" />
+              </label>
+              <label>Banner Description
+                <textarea id="cmpBody" rows="3">We use essential cookies to keep our site secure and optional analytics cookies with your consent to improve performance.</textarea>
+              </label>
+              <div class="form-row-3">
+                <label>Accept Label
+                  <input type="text" id="cmpAcceptLabel" value="Accept All" />
+                </label>
+                <label>Reject Label
+                  <input type="text" id="cmpRejectLabel" value="Reject All" />
+                </label>
+                <label>Preferences Label
+                  <input type="text" id="cmpPrefsLabel" value="Customize" />
+                </label>
+              </div>
+              <div class="form-row-2">
+                <label>Accent Color
+                  <input type="color" id="cmpAccent" value="#22d3ee" />
+                </label>
+                <label>Dark-Pattern Test Mode
+                  <select id="cmpEqualButtons">
+                    <option value="equal">Equal Visual Prominence (Compliant)</option>
+                    <option value="hide_reject">Hide Reject on Layer 1 (Flags Warning)</option>
+                  </select>
+                </label>
+              </div>
+              <div class="linter-box" id="bannerLinterBox"></div>
+              <div class="snippet-box">
+                <div class="snippet-head">
+                  <span>Embeddable CMP + Google Consent Mode v2 Code</span>
+                  <button type="button" class="btn-ghost btn-xs" id="copyCmpCodeBtn">Copy HTML/JS</button>
+                </div>
+                <pre id="cmpCodePreview"></pre>
+              </div>
+            </div>
+          </div>
+
+          <div class="glass-card studio-preview-card">
+            <div class="card-head">
+              <h3>Live Banner Preview</h3>
+              <span class="pill-muted">Interactive Simulation</span>
+            </div>
+            <div class="device-frame">
+              <div class="mock-site-bg">
+                <div class="mock-nav"><span></span><span></span><span></span></div>
+                <div class="mock-hero"></div>
+                <div class="mock-lines"><span></span><span></span></div>
+              </div>
+              <div class="preview-banner" id="previewBanner">
+                <div class="pb-head">
+                  <strong id="pbTitle">We respect your privacy choices</strong>
+                  <span class="pb-badge" id="pbBrandBadge">Acme Studio</span>
+                </div>
+                <p id="pbDesc"></p>
+                <div class="pb-toggles">
+                  <label><input type="checkbox" checked disabled /> Essential (Always On)</label>
+                  <label><input type="checkbox" id="simAnalytics" /> Analytics</label>
+                  <label><input type="checkbox" id="simMarketing" /> Marketing</label>
+                </div>
+                <div class="pb-actions" id="pbActions">
+                  <button type="button" class="pb-btn pb-secondary" id="pbPrefsBtn">Customize</button>
+                  <button type="button" class="pb-btn pb-secondary" id="pbRejectBtn">Reject All</button>
+                  <button type="button" class="pb-btn pb-primary" id="pbAcceptBtn">Accept All</button>
+                </div>
+              </div>
+            </div>
+            <div class="sim-log" id="bannerSimLog">Click any button in the preview to test Consent Mode v2 state updates.</div>
+          </div>
+        </div>
+      </section>
+
+      <!-- TAB 4: CONSENT LAB -->
+      <section class="tab-panel" id="tab-experiments">
+        <div class="bento-grid">
+          <div class="glass-card span-full">
+            <div class="card-head">
+              <div>
+                <h3>Consent-Choice Differential Lab</h3>
+                <p class="muted-text">Compares Initial Load vs Necessary Only vs Allow All vs Custom browser contexts.</p>
+              </div>
+              <span class="pill-muted" id="expStatusPill">No experiments loaded</span>
+            </div>
+            <div class="exp-cards" id="experimentsGrid"></div>
+          </div>
+
+          <div class="glass-card span-full">
+            <div class="card-head">
+              <h3>Detected Banner Controls &amp; DOM Evidence</h3>
+            </div>
+            <div class="controls-evidence-grid" id="controlsEvidenceGrid"></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- TAB 5: ALERTS & HISTORY -->
+      <section class="tab-panel" id="tab-alerts">
+        <div class="bento-grid">
+          <div class="glass-card bento-alerts">
+            <div class="card-head">
+              <h3>Prioritized Risk Alerts</h3>
+              <span class="pill-muted" id="alertsCountLabel">0 Alerts</span>
+            </div>
+            <div class="alerts-list" id="alertsList"></div>
+          </div>
+
+          <div class="glass-card bento-history">
+            <div class="card-head">
+              <h3>Scan History &amp; Cookie Drift Monitor</h3>
+              <button class="btn-ghost btn-xs" id="refreshHistoryBtn">↻ Refresh</button>
+            </div>
+            <div class="history-list" id="historyList">
+              <div class="empty-state">Connect to the Python backend to view persistent SQLite scan history across websites.</div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- TAB 6: COOKIE KNOWLEDGE BASE & BROWSER SHIELD -->
+      <section class="tab-panel" id="tab-knowledge">
+        <div class="bento-grid">
+          <div class="glass-card span-full kb-hero">
+            <div class="card-head">
+              <div>
+                <h3>Growing Cookie Knowledge Database</h3>
+                <p class="muted-text">Automatically learns cookies from your scans &amp; browser extension — simplified into Required, Optional, and Threatened/Suspicious.</p>
+              </div>
+              <button class="btn-secondary btn-sm" id="refreshKbBtn">↻ Sync DB</button>
+            </div>
+            <div class="kb-stats-row">
+              <div class="exp-card"><strong id="kbTotalCount">0</strong><div class="sub-vendor">Known Cookies</div></div>
+              <div class="exp-card"><strong id="kbRequiredCount" style="color:var(--emerald)">0</strong><div class="sub-vendor">Required Cookies</div></div>
+              <div class="exp-card"><strong id="kbThreatenedCount" style="color:var(--rose)">0</strong><div class="sub-vendor">Threatened / Trackers</div></div>
+              <div class="exp-card"><strong id="kbObservedCount" style="color:var(--cyan)">0</strong><div class="sub-vendor">Observed in Live Scans</div></div>
+            </div>
+          </div>
+
+          <div class="glass-card span-full">
+            <div class="filter-group" style="margin-bottom:14px;">
+              <input type="search" id="kbSearchInput" class="search-input" placeholder="Search cookie name, vendor, or plain-English purpose..." />
+              <select id="kbFilterSelect" class="select-input">
+                <option value="ALL">All Known Cookies</option>
+                <option value="REQUIRED">🟢 Required Only</option>
+                <option value="THREATENED">🔴 Threatened / Trackers</option>
+                <option value="CAUTION">⚠ Caution &amp; Threatened</option>
+                <option value="COMMON">★ Commonly Observed (Seen 2+ times)</option>
+              </select>
+            </div>
+            <div class="table-scroll">
+              <table class="cookie-table">
+                <thead>
+                  <tr>
+                    <th>Cookie / Vendor</th>
+                    <th>Necessity</th>
+                    <th>Threat Level</th>
+                    <th>Plain-English Purpose</th>
+                    <th>Attack / Privacy Risk</th>
+                    <th>Seen</th>
+                  </tr>
+                </thead>
+                <tbody id="kbTableBody"></tbody>
+              </table>
+            </div>
+          </div>
+
+          <div class="glass-card span-full">
+            <div class="card-head">
+              <h3>Real-Time Browser Shield Extension (Chrome / Edge / Brave)</h3>
+              <span class="pill-muted">Manifest V3</span>
+            </div>
+            <p class="muted-text" style="margin-bottom:10px;">
+              Want automatic protection on every website you visit? Load the included <code>extension/</code> folder in Chrome or Edge:
+              open <strong>chrome://extensions</strong> → enable <strong>Developer mode</strong> → click <strong>Load unpacked</strong> → select the <code>extension</code> folder inside your project.
+              It will automatically reject cookie popups, block tracking cookies from being saved, alert on suspicious flags, and feed discovered cookies into this Knowledge Database!
+            </p>
+          </div>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <!-- Mobile Bottom Navigation -->
+  <nav class="mobile-nav" aria-label="Mobile navigation">
+    <button class="m-nav-item active" data-tab="overview"><span>◈</span><small>Audit</small></button>
+    <button class="m-nav-item" data-tab="editor"><span>⌘</span><small>Editor</small></button>
+    <button class="m-nav-item" data-tab="studio"><span>✦</span><small>Banner</small></button>
+    <button class="m-nav-item" data-tab="experiments"><span>⇄</span><small>Lab</small></button>
+    <button class="m-nav-item" data-tab="knowledge"><span>❖</span><small>Wiki</small></button>
+  </nav>
+
+  <!-- Settings & Sharing Modal -->
+  <div class="modal-backdrop hidden" id="settingsModal">
+    <div class="modal-card glass-card">
+      <div class="card-head">
+        <h3>App Engine &amp; Sharing Settings</h3>
+        <button class="btn-ghost btn-xs" id="closeSettingsBtn">✕</button>
+      </div>
+      <p class="muted-text">
+        CookiePulse runs 100% client-side on GitHub Pages &amp; Android APK for Cookie Editing, Banner Studio, and HAR/JSON Audits.
+        To run live headless-Chromium Playwright scans from a URL, connect a running Python backend below:
+      </p>
+      <label class="modal-label">Scanner Backend API URL
+        <input type="url" id="backendUrlInput" placeholder="http://localhost:8000 or https://your-api.onrender.com" />
+      </label>
+      <div class="modal-actions">
+        <button class="btn-primary btn-sm" id="saveBackendBtn">Save &amp; Test Connection</button>
+        <button class="btn-secondary btn-sm" id="resetBackendBtn">Use Same Origin / Offline</button>
+      </div>
+      <div class="linter-box" id="backendTestResult"></div>
+    </div>
+  </div>
+
+  <div class="toast hidden" id="toast"></div>
+
+  <script src="./analyzer.js"></script>
+  <script src="./app.js"></script>
+</body>
+</html>

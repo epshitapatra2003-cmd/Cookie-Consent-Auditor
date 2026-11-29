@@ -1,0 +1,9 @@
+services:
+  - type: web
+    name: cookiepulse-auditor-api
+    runtime: docker
+    plan: free
+    envVars:
+      - key: OPEN_BROWSER
+        value: "0"
+    healthCheckPath: /api/health

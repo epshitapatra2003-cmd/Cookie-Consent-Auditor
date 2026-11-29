@@ -1,0 +1,43 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>CookiePulse Shield</title>
+  <link rel="stylesheet" href="popup.css" />
+</head>
+<body>
+  <div class="wrap">
+    <header>
+      <div>
+        <div class="title">CookiePulse Shield</div>
+        <div class="sub" id="siteHost">Scanning current tab...</div>
+      </div>
+      <span class="pill" id="shieldBadge">Active</span>
+    </header>
+
+    <div class="verdict-box" id="verdictBox">
+      <strong id="verdictText">Protecting your privacy...</strong>
+      <p id="bannerStatus">Checking for cookie popups and non-essential trackers.</p>
+    </div>
+
+    <div class="stats-grid">
+      <div class="stat"><strong id="keptCount">0</strong><span>Required Kept</span></div>
+      <div class="stat warn"><strong id="blockedCount">0</strong><span>Trackers Blocked</span></div>
+      <div class="stat danger"><strong id="alertCount">0</strong><span>Security Alerts</span></div>
+    </div>
+
+    <div class="toggles">
+      <label><input type="checkbox" id="autoRejectToggle" checked /> Auto-Reject Cookie Popups (Necessary Only)</label>
+      <label><input type="checkbox" id="blockTrackersToggle" checked /> Block &amp; Purge Tracking Cookies</label>
+    </div>
+
+    <div class="alerts" id="alertsArea"></div>
+
+    <div class="actions">
+      <button id="rescanBtn" class="btn-sec">↻ Re-Scan Tab</button>
+      <button id="openStudioBtn" class="btn-pri">Open Studio ↗</button>
+    </div>
+  </div>
+  <script src="popup.js"></script>
+</body>
+</html>

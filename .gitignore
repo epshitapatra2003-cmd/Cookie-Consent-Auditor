@@ -1,0 +1,23 @@
+# Python
+venv/
+.venv/
+__pycache__/
+*.py[cod]
+*.egg-info/
+
+# Local audit data & binaries
+database/*.db
+reports/
+consent_results/
+*.lnk
+
+# Mobile build artifacts
+mobile/node_modules/
+mobile/www/
+mobile/android/
+
+# OS / IDE
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/

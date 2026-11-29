@@ -1,0 +1,41 @@
+* { box-sizing: border-box; margin: 0; padding: 0; }
+body {
+  width: 340px;
+  font-family: system-ui, -apple-system, sans-serif;
+  background: #070b14;
+  color: #f1f5f9;
+  padding: 14px;
+}
+.wrap { display: flex; flex-direction: column; gap: 12px; }
+header { display: flex; justify-content: space-between; align-items: center; }
+.title { font-weight: 800; font-size: 1rem; color: #22d3ee; }
+.sub { font-size: 0.75rem; color: #94a3b8; word-break: break-all; }
+.pill { padding: 3px 9px; border-radius: 999px; font-size: 0.7rem; font-weight: 700; background: rgba(16,185,129,.2); color: #10b981; }
+.verdict-box {
+  background: rgba(255,255,255,.05);
+  border: 1px solid rgba(148,163,184,.2);
+  border-radius: 12px;
+  padding: 10px 12px;
+}
+.verdict-box strong { font-size: 0.86rem; display: block; margin-bottom: 3px; }
+.verdict-box p { font-size: 0.76rem; color: #cbd5e1; }
+.stats-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+.stat {
+  background: rgba(255,255,255,.04);
+  border: 1px solid rgba(148,163,184,.16);
+  border-radius: 10px;
+  padding: 8px;
+  text-align: center;
+}
+.stat strong { display: block; font-size: 1.2rem; color: #10b981; }
+.stat.warn strong { color: #f59e0b; }
+.stat.danger strong { color: #f43f5e; }
+.stat span { font-size: 0.68rem; color: #94a3b8; }
+.toggles { display: flex; flex-direction: column; gap: 7px; font-size: 0.78rem; }
+.toggles label { display: flex; align-items: center; gap: 8px; cursor: pointer; }
+.alerts { display: flex; flex-direction: column; gap: 6px; max-height: 120px; overflow-y: auto; font-size: 0.74rem; }
+.alert-item { background: rgba(244,63,94,.12); border-left: 3px solid #f43f5e; padding: 6px 8px; border-radius: 6px; }
+.actions { display: flex; gap: 8px; }
+button { flex: 1; padding: 8px 10px; border-radius: 10px; border: none; font-weight: 700; cursor: pointer; font-size: 0.78rem; }
+.btn-pri { background: linear-gradient(135deg, #22d3ee, #8b5cf6); color: #060b16; }
+.btn-sec { background: rgba(255,255,255,.08); color: #f1f5f9; border: 1px solid rgba(148,163,184,.22); }
